@@ -54,11 +54,14 @@ class MemoryGameActivity : BaseActivity() {
 
         grid = GridLayout(this).apply {
             columnCount = 4; setPadding(24, 8, 24, 8)
+        }
+        val scrollGrid = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             )
         }
-        root.addView(grid)
+        scrollGrid.addView(grid)
+        root.addView(scrollGrid)
 
         root.addView(LinearLayout(this).apply {
             gravity = Gravity.CENTER; setPadding(0, 8, 0, 24)
@@ -106,7 +109,11 @@ class MemoryGameActivity : BaseActivity() {
                     setColor(Color.parseColor("#B3E5FC"))
                     setStroke(3, Color.parseColor("#0288D1"))
                 }
-                val size = (resources.displayMetrics.widthPixels - 120) / cols
+                val size = minOf(
+                    (resources.displayMetrics.widthPixels - 120) / cols,
+                    (resources.displayMetrics.heightPixels - 250) / ((cards.size + cols - 1) / cols),
+                    200
+                )
                 layoutParams = GridLayout.LayoutParams().apply {
                     width = size; height = size; setMargins(4, 4, 4, 4)
                 }
