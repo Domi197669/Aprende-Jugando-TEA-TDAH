@@ -4,25 +4,131 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Face shadow -->
+    <path
+        android:fillColor="#F9A825"
+        android:pathData="M54,33 a23,23 0 1,1 0,0.001 Z" />
+
+    <!-- Face -->
     <path
         android:fillColor="#FFD54F"
-        android:pathData="M54,30 a24,24 0 1,0 0.001,0 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M42,48 a4,4 0 1,0 0.001,0 Z" />
-    <path
-        android:fillColor="#263238"
-        android:pathData="M44,49 a2.2,2.2 0 1,0 0.001,0 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M66,48 a4,4 0 1,0 0.001,0 Z" />
-    <path
-        android:fillColor="#263238"
-        android:pathData="M68,49 a2.2,2.2 0 1,0 0.001,0 Z" />
+        android:pathData="M54,32 a24,24 0 1,1 0,0.001 Z" />
+
+    <!-- Left eyebrow -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#263238"
-        android:strokeWidth="3"
+        android:strokeColor="#5D4037"
+        android:strokeWidth="2.2"
         android:strokeLineCap="round"
-        android:pathData="M43,59 Q54,70 65,59" />
+        android:pathData="M38,42 Q44,38 50,42" />
+
+    <!-- Right eyebrow -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#5D4037"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M58,42 Q64,38 70,42" />
+
+    <!-- Left eye white -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,49 a5.5,5.5 0 1,1 0.001,0 Z" />
+
+    <!-- Left pupil -->
+    <path
+        android:fillColor="#37474F"
+        android:pathData="M45.5,50 a3.2,3.2 0 1,1 0.001,0 Z" />
+
+    <!-- Left eye shine -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,48 a1.5,1.5 0 1,1 0.001,0 Z" />
+
+    <!-- Right eye white -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M64,49 a5.5,5.5 0 1,1 0.001,0 Z" />
+
+    <!-- Right pupil -->
+    <path
+        android:fillColor="#37474F"
+        android:pathData="M65.5,50 a3.2,3.2 0 1,1 0.001,0 Z" />
+
+    <!-- Right eye shine -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M64,48 a1.5,1.5 0 1,1 0.001,0 Z" />
+
+    <!-- Nose -->
+    <path
+        android:fillColor="#FFB74D"
+        android:pathData="M54,53 a2,2 0 1,1 0.001,0 Z" />
+
+    <!-- Rosy left cheek -->
+    <path
+        android:fillColor="#33FFAB91"
+        android:pathData="M34,55 a6,4 0 1,1 0.001,0 Z" />
+
+    <!-- Rosy right cheek -->
+    <path
+        android:fillColor="#33FFAB91"
+        android:pathData="M74,55 a6,4 0 1,1 0.001,0 Z" />
+
+    <!-- Smile -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#5D4037"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M42,59 Q54,70 66,59" />
+
+    <!-- Puzzle piece (top-right, autism symbol) -->
+    <!-- Main body -->
+    <path
+        android:fillColor="#26C6DA"
+        android:pathData="M68,16 h14 v14 h-14 z" />
+
+    <!-- Bump right -->
+    <path
+        android:fillColor="#26C6DA"
+        android:pathData="M82,20 a4,4 0 1,1 0.001,0 Z" />
+
+    <!-- Notch left (covered by overlap) -->
+    <path
+        android:fillColor="#26C6DA"
+        android:pathData="M68,20 a3.5,3.5 0 1,0 -0.001,0 Z" />
+
+    <!-- Puzzle piece inner detail (smaller puzzle shape cutout) -->
+    <path
+        android:fillColor="#00ACC1"
+        android:pathData="M72,19 h6 v3 a2.5,2.5 0 0,1 0,5 h-6 v-8 z" />
+
+    <!-- Puzzle piece star decoration -->
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M75,16.5 l1,2 2.2,0.3 -1.6,1.6 0.4,2.2 -2,-1 -2,1 0.4,-2.2 -1.6,-1.6 2.2,-0.3 z" />
+
+    <!-- Small star (top-left) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M22,22 l1.2,2.4 2.7,0.4 -2,1.9 0.5,2.7 -2.4,-1.2 -2.4,1.2 0.5,-2.7 -2,-1.9 2.7,-0.4 z" />
+
+    <!-- Small star (bottom-right) -->
+    <path
+        android:fillColor="#80FFFFFF"
+        android:pathData="M82,78 l1,2 2.2,0.3 -1.6,1.6 0.4,2.2 -2,-1 -2,1 0.4,-2.2 -1.6,-1.6 2.2,-0.3 z" />
+
+    <!-- Tiny dot decorations -->
+    <path
+        android:fillColor="#4DD0E1"
+        android:pathData="M20,60 a2,2 0 1,1 0.001,0 Z" />
+    <path
+        android:fillColor="#80FFFFFF"
+        android:pathData="M88,48 a1.5,1.5 0 1,1 0.001,0 Z" />
+    <path
+        android:fillColor="#FFB74D"
+        android:pathData="M26,82 a1.5,1.5 0 1,1 0.001,0 Z" />
+
 </vector>

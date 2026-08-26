@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Face -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M54,32 a24,24 0 1,1 0,0.001 Z" />
+
+    <!-- Left eye white -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,49 a5.5,5.5 0 1,1 0.001,0 Z" />
+
+    <!-- Left pupil -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M45.5,50 a3.2,3.2 0 1,1 0.001,0 Z" />
+
+    <!-- Right eye white -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M64,49 a5.5,5.5 0 1,1 0.001,0 Z" />
+
+    <!-- Right pupil -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M65.5,50 a3.2,3.2 0 1,1 0.001,0 Z" />
+
+    <!-- Smile -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M42,59 Q54,70 66,59" />
+
+    <!-- Puzzle piece -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M68,16 h14 v14 h-14 z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M82,20 a4,4 0 1,1 0.001,0 Z" />
+
+    <!-- Small star -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M22,22 l1.2,2.4 2.7,0.4 -2,1.9 0.5,2.7 -2.4,-1.2 -2.4,1.2 0.5,-2.7 -2,-1.9 2.7,-0.4 z" />
+
+</vector>
