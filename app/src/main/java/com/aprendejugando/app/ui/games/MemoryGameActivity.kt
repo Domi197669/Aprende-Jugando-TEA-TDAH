@@ -54,14 +54,11 @@ class MemoryGameActivity : BaseActivity() {
 
         grid = GridLayout(this).apply {
             columnCount = 4; setPadding(24, 8, 24, 8)
-        }
-        val scrollGrid = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             )
         }
-        scrollGrid.addView(grid)
-        root.addView(scrollGrid)
+        root.addView(grid)
 
         root.addView(LinearLayout(this).apply {
             gravity = Gravity.CENTER; setPadding(0, 8, 0, 24)
@@ -101,6 +98,12 @@ class MemoryGameActivity : BaseActivity() {
 
         grid.removeAllViews()
         val cols = grid.columnCount
+        val rows = (cards.size + cols - 1) / cols
+        val screenW = resources.displayMetrics.widthPixels
+        val screenH = resources.displayMetrics.heightPixels
+        val cardW = (screenW - 48 * 2 - 8 * (cols - 1)) / cols
+        val cardH = (screenH - 350 - 8 * (rows - 1)) / rows
+        val cardSize = minOf(cardW, cardH, 280)
         for (i in cards.indices) {
             val btn = Button(this).apply {
                 text = "❓"; textSize = 36f; gravity = Gravity.CENTER; isAllCaps = false
@@ -109,13 +112,8 @@ class MemoryGameActivity : BaseActivity() {
                     setColor(Color.parseColor("#B3E5FC"))
                     setStroke(3, Color.parseColor("#0288D1"))
                 }
-                val size = minOf(
-                    (resources.displayMetrics.widthPixels - 120) / cols,
-                    (resources.displayMetrics.heightPixels - 250) / ((cards.size + cols - 1) / cols),
-                    200
-                )
                 layoutParams = GridLayout.LayoutParams().apply {
-                    width = size; height = size; setMargins(4, 4, 4, 4)
+                    width = cardSize; height = cardSize; setMargins(4, 4, 4, 4)
                 }
                 setOnClickListener { onCardClicked(i) }
             }

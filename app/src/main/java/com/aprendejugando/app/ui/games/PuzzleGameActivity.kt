@@ -66,11 +66,23 @@ class PuzzleGameActivity : BaseActivity() {
 
         grid = GridLayout(this).apply {
             columnCount = gridSize; setPadding(48, 0, 48, 16)
+        }
+        val scrollPuzzle = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             )
+            isFillViewport = true
         }
-        root.addView(grid)
+        val frameCenter = FrameLayout(this).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+            ).apply {
+                gravity = Gravity.CENTER
+            }
+        }
+        frameCenter.addView(grid)
+        scrollPuzzle.addView(frameCenter)
+        root.addView(scrollPuzzle)
 
         setContentView(root)
         totalRounds = if (SettingsManager.level == 1) 5 else 8
@@ -130,8 +142,11 @@ class PuzzleGameActivity : BaseActivity() {
     private fun buildGrid() {
         grid.removeAllViews()
         val metrics = resources.displayMetrics
-        val totalWidth = (metrics.widthPixels * 0.55f).toInt()
-        val tileSize = totalWidth / gridSize
+        val totalWidth = (metrics.widthPixels * 0.65f).toInt()
+        val totalHeight = (metrics.heightPixels * 0.75f).toInt()
+        val tileSizeW = totalWidth / gridSize
+        val tileSizeH = totalHeight / gridSize
+        val tileSize = minOf(tileSizeW, tileSizeH, 220)
 
         for (i in tiles.indices) {
             if (tiles[i].isEmpty()) {
