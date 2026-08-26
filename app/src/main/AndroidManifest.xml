@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AprendeJugando">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".ui.SettingsActivity"
+            android:screenOrientation="landscape" />
+        <activity android:name=".ui.games.GamesActivity"
+            android:screenOrientation="landscape" />
+        <activity android:name=".ui.games.MemoryGameActivity"
+            android:screenOrientation="landscape" />
+        <activity android:name=".ui.games.MatchGameActivity"
+            android:screenOrientation="landscape" />
+        <activity android:name=".ui.games.CountGameActivity"
+            android:screenOrientation="landscape" />
+        <activity android:name=".ui.games.EmotionsGameActivity"
+            android:screenOrientation="landscape" />
+        <activity android:name=".ui.games.SequenceGameActivity"
+            android:screenOrientation="landscape" />
+        <activity android:name=".ui.games.PuzzleGameActivity"
+            android:screenOrientation="landscape" />
+        <activity android:name=".ui.vocab.VocabActivity"
+            android:screenOrientation="landscape" />
+        <activity android:name=".ui.vocab.VocabCategoryActivity"
+            android:screenOrientation="landscape" />
+        <activity android:name=".ui.routines.RoutinesActivity"
+            android:screenOrientation="landscape" />
+        <activity android:name=".ui.routines.RoutineDetailActivity"
+            android:screenOrientation="landscape" />
+        <activity android:name=".ui.practica.PracticeActivity"
+            android:screenOrientation="landscape" />
+    </application>
+
+</manifest>

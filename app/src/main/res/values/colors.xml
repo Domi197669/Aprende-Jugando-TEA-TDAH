@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_soft">#FFF7E6</color>
+    <color name="bg_blue">#DFF1FF</color>
+    <color name="primary_teal">#009688</color>
+    <color name="primary_blue">#2196F3</color>
+    <color name="orange_btn">#FF9800</color>
+    <color name="red_btn">#F44336</color>
+    <color name="green_btn">#4CAF50</color>
+    <color name="purple_btn">#9C27B0</color>
+    <color name="pink_btn">#E91E63</color>
+    <color name="text_dark">#263238</color>
+    <color name="white">#FFFFFF</color>
+</resources>

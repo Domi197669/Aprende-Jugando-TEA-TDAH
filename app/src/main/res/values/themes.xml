@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AprendeJugando" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:statusBarColor">#00BCD4</item>
+        <item name="android:navigationBarColor">#00BCD4</item>
+        <item name="android:windowBackground">@color/bg_soft</item>
+        <item name="android:fontFamily">sans-serif-rounded</item>
+        <item name="colorAccent">@color/primary_teal</item>
+    </style>
+</resources>
