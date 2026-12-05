@@ -74,7 +74,14 @@ object TtsManager : TextToSpeech.OnInitListener {
     fun init(ctx: Context) {
         // Se llama desde cada onResume: crea el motor una sola vez.
         if (tts != null) return
-        tts = TextToSpeech(ctx.applicationContext, this)
+        tts = try {
+            TextToSpeech(ctx.applicationContext, this)
+        } catch (_: Throwable) {
+            // Si el móvil no tiene motor de voz (o falla al crearlo) la app
+            // debe seguir abriéndose sin sonido.
+            ready = false
+            null
+        }
     }
 
     override fun onInit(status: Int) {

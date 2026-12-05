@@ -26,8 +26,16 @@ class MainActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        SettingsManager.init(this)
-        TtsManager.init(this)
+        try {
+            SettingsManager.init(this)
+        } catch (_: Throwable) {
+            // Se usan los valores por defecto si las preferencias están dañadas.
+        }
+        try {
+            TtsManager.init(this)
+        } catch (_: Throwable) {
+            // La voz es opcional: nunca debe cerrar la app al arrancar.
+        }
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

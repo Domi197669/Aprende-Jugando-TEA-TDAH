@@ -81,43 +81,49 @@ fun Context.gridCardHeightDp(
  * el notch y las esquinas redondeadas de cada dispositivo.
  */
 fun Activity.applySystemInsets(root: View) {
-    WindowCompat.setDecorFitsSystemWindows(window, false)
+    // Nunca debe impedir que la pantalla se muestre: si algún móvil no admite
+    // estos ajustes, se queda con los márgenes por defecto.
+    try {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        window.attributes = window.attributes.apply {
-            layoutInDisplayCutoutMode =
-                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
         }
-    }
 
-    window.statusBarColor = Color.TRANSPARENT
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        window.navigationBarColor = Color.TRANSPARENT
-    }
+        window.statusBarColor = Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.navigationBarColor = Color.TRANSPARENT
+        }
 
-    WindowInsetsControllerCompat(window, root).apply {
-        isAppearanceLightStatusBars = true
-        isAppearanceLightNavigationBars = true
-    }
+        WindowInsetsControllerCompat(window, root).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
 
-    val baseLeft = root.paddingLeft
-    val baseTop = root.paddingTop
-    val baseRight = root.paddingRight
-    val baseBottom = root.paddingBottom
+        val baseLeft = root.paddingLeft
+        val baseTop = root.paddingTop
+        val baseRight = root.paddingRight
+        val baseBottom = root.paddingBottom
 
-    ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-        val bars = insets.getInsets(
-            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-        )
-        view.setPadding(
-            baseLeft + bars.left,
-            baseTop + bars.top,
-            baseRight + bars.right,
-            baseBottom + bars.bottom
-        )
-        insets
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(
+                baseLeft + bars.left,
+                baseTop + bars.top,
+                baseRight + bars.right,
+                baseBottom + bars.bottom
+            )
+            insets
+        }
+        ViewCompat.requestApplyInsets(root)
+    } catch (_: Throwable) {
+        // Sin márgenes del sistema: la app sigue funcionando.
     }
-    ViewCompat.requestApplyInsets(root)
 }
 
 object Ui {
@@ -174,6 +180,10 @@ object Ui {
 open class BaseActivity : Activity() {
     override fun onResume() {
         super.onResume()
-        TtsManager.init(this)
+        try {
+            TtsManager.init(this)
+        } catch (_: Throwable) {
+            // La voz es opcional: si falla, la pantalla debe seguir abierta.
+        }
     }
 }
