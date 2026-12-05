@@ -51,14 +51,18 @@ class SettingsActivity : BaseActivity() {
         content.addView(makeSectionLabel(
             if (SettingsManager.lang == "en") "🗣 Language" else "🗣 Idioma"
         ))
+        val stacked = screenWidthDp < 600
         val langRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
         }
-        langRow.addView(langButton("🇪🇸 Español", SettingsManager.lang == "es") {
+        langRow.addView(langButton("🇪🇸 Español", SettingsManager.lang == "es", stacked) {
             SettingsManager.setLang(this@SettingsActivity, "es"); recreate()
         })
-        langRow.addView(langButton("🇬🇧 English", SettingsManager.lang == "en") {
+        langRow.addView(langButton("🇬🇧 English", SettingsManager.lang == "en", stacked) {
             SettingsManager.setLang(this@SettingsActivity, "en"); recreate()
         })
         content.addView(langRow)
@@ -68,16 +72,19 @@ class SettingsActivity : BaseActivity() {
             if (SettingsManager.lang == "en") "📐 Level" else "📐 Nivel"
         ))
         val lvlRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
         }
         lvlRow.addView(langButton(
             if (SettingsManager.lang == "en") "1️⃣ Level 1 (3-6)" else "1️⃣ Nivel 1 (3-6)",
-            SettingsManager.level == 1
+            SettingsManager.level == 1, stacked
         ) { SettingsManager.setLevel(this@SettingsActivity, 1); recreate() })
         lvlRow.addView(langButton(
             if (SettingsManager.lang == "en") "2️⃣ Level 2 (6-10)" else "2️⃣ Nivel 2 (6-10)",
-            SettingsManager.level == 2
+            SettingsManager.level == 2, stacked
         ) { SettingsManager.setLevel(this@SettingsActivity, 2); recreate() })
         content.addView(lvlRow)
         content.addView(makeSpacer())
@@ -86,16 +93,19 @@ class SettingsActivity : BaseActivity() {
             if (SettingsManager.lang == "en") "🔊 Sound" else "🔊 Sonido"
         ))
         val soundRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
         }
         soundRow.addView(langButton(
             if (SettingsManager.lang == "en") "🔊 On" else "🔊 Activado",
-            SettingsManager.soundOn
+            SettingsManager.soundOn, stacked
         ) { SettingsManager.setSound(this@SettingsActivity, true); recreate() })
         soundRow.addView(langButton(
             if (SettingsManager.lang == "en") "🔇 Off" else "🔇 Desactivado",
-            !SettingsManager.soundOn
+            !SettingsManager.soundOn, stacked
         ) { SettingsManager.setSound(this@SettingsActivity, false); recreate() })
         content.addView(soundRow)
         content.addView(makeSpacer())
@@ -135,13 +145,19 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
-    private fun langButton(text: String, selected: Boolean, onClick: () -> Unit): Button {
+    private fun langButton(
+        text: String,
+        selected: Boolean,
+        stacked: Boolean,
+        onClick: () -> Unit
+    ): Button {
         val fontScale = resources.configuration.fontScale.coerceIn(1f, 1.6f)
-        val buttonHeight = if (isTablet) 64 else 62
+        val buttonHeight = (if (stacked) 54 else 60) * fontScale
+        val height = dp(buttonHeight.toInt())
 
         return Button(this).apply {
             this.text = text
-            textSize = if (isTablet) 16f else 14f
+            textSize = if (isTablet) 17f else 16f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             isAllCaps = false
@@ -156,14 +172,16 @@ class SettingsActivity : BaseActivity() {
                 cornerRadius = dp(24).toFloat()
                 setColor(if (selected) Color.parseColor("#009688") else Color.parseColor("#90A4AE"))
             }
-            layoutParams = LinearLayout.LayoutParams(
-                0,
-                dp((buttonHeight * fontScale).toInt()),
-                1f
-            ).apply {
-                setMargins(dp(5), 0, dp(5), 0)
+            layoutParams = if (stacked) {
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, height
+                ).apply { setMargins(0, dp(4), 0, dp(4)) }
+            } else {
+                LinearLayout.LayoutParams(0, height, 1f).apply {
+                    setMargins(dp(5), 0, dp(5), 0)
+                }
             }
-            setPadding(dp(6), dp(2), dp(6), dp(2))
+            setPadding(dp(12), dp(2), dp(12), dp(2))
             minWidth = 0
             minHeight = 0
             setOnClickListener { onClick() }
