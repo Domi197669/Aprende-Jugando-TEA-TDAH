@@ -14,6 +14,10 @@ import com.aprendejugando.app.core.SoundFx
 import com.aprendejugando.app.core.TtsManager
 import com.aprendejugando.app.ui.BaseActivity
 import com.aprendejugando.app.ui.Ui
+import com.aprendejugando.app.ui.applySystemInsets
+import com.aprendejugando.app.ui.dp
+import com.aprendejugando.app.ui.screenHeightDp
+import com.aprendejugando.app.ui.screenWidthDp
 
 class SequenceGameActivity : BaseActivity() {
 
@@ -43,42 +47,61 @@ class SequenceGameActivity : BaseActivity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#FFF7E6"))
         }
+        applySystemInsets(root)
 
         root.addView(Ui.titleBar(this,
             if (SettingsManager.lang == "en") "🔁 Sequences" else "🔁 Secuencias"
         ))
 
         scoreText = TextView(this).apply {
-            textSize = 22f; typeface = Typeface.DEFAULT_BOLD
+            textSize = 18f
+            typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.parseColor("#263238"))
-            gravity = Gravity.CENTER; setPadding(0, 8, 0, 8)
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(2), dp(8), dp(2))
         }
         root.addView(scoreText)
 
         promptText = TextView(this).apply {
             text = if (SettingsManager.lang == "en") "Watch the sequence!" else "¡Mira la secuencia!"
-            textSize = 22f; typeface = Typeface.DEFAULT_BOLD
+            textSize = 19f
+            typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.parseColor("#FF9800"))
-            gravity = Gravity.CENTER; setPadding(0, 8, 0, 12)
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(2), dp(8), dp(4))
         }
         root.addView(promptText)
 
         sequenceView = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-            setPadding(24, 16, 24, 16)
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(2), dp(8), dp(2))
+        }
+        val sequenceScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            isFillViewport = true
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             )
         }
-        root.addView(sequenceView)
+        sequenceScroll.addView(sequenceView, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            Gravity.CENTER
+        ))
+        root.addView(sequenceScroll)
 
-        optionsLayout = GridLayout(this).apply {
-            columnCount = 5; setPadding(48, 8, 48, 24)
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            )
+        val optionsWrap = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(2), dp(8), dp(8))
         }
-        root.addView(optionsLayout)
+        optionsLayout = GridLayout(this).apply {
+            columnCount = 5
+            setPadding(0, 0, 0, 0)
+        }
+        optionsWrap.addView(optionsLayout)
+        root.addView(optionsWrap)
 
         setContentView(root)
         totalRounds = if (SettingsManager.level == 1) 5 else 8
@@ -94,24 +117,38 @@ class SequenceGameActivity : BaseActivity() {
         playerIndex = 0
 
         sequenceView.removeAllViews()
+        val sequenceTextSize = if (sequence.size > 5) 30f else 40f
         for (i in sequence) {
             sequenceView.addView(TextView(this).apply {
-                text = "⬜"; textSize = 48f; gravity = Gravity.CENTER; setPadding(8, 8, 8, 8)
+                text = "⬜"
+                textSize = sequenceTextSize
+                gravity = Gravity.CENTER
+                setPadding(dp(6), dp(4), dp(6), dp(4))
             })
         }
 
         optionsLayout.removeAllViews()
-        val colorArray = colors
-        for (i in colorArray.indices) {
-            val colorVal = colorArray[i]
+        val widthBased = (screenWidthDp - 96) / 5
+        val heightBased = (screenHeightDp * 0.18f).toInt()
+        val optionSizeDp = minOf(widthBased, heightBased).coerceIn(36, 88)
+        val optionSize = dp(optionSizeDp)
+        val optionTextSize = (optionSizeDp * 0.36f).coerceIn(20f, 32f)
+        for (i in colors.indices) {
+            val colorVal = colors[i]
             val btn = Button(this).apply {
-                text = colorNames[i]; textSize = 36f; isAllCaps = false
+                text = colorNames[i]
+                textSize = optionTextSize
+                isAllCaps = false
+                minWidth = 0
+                minHeight = 0
                 background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL; setColor(colorVal)
+                    shape = GradientDrawable.OVAL
+                    setColor(colorVal)
                 }
-                val size = (resources.displayMetrics.widthPixels - 120) / 5
                 layoutParams = GridLayout.LayoutParams().apply {
-                    width = size; height = size; setMargins(6, 6, 6, 6)
+                    width = optionSize
+                    height = optionSize
+                    setMargins(dp(4), dp(4), dp(4), dp(4))
                 }
                 setOnClickListener { onPlayerInput(i) }
                 isEnabled = false
@@ -173,7 +210,7 @@ class SequenceGameActivity : BaseActivity() {
             if (playerIndex >= sequence.size) {
                 score++; SoundFx.playCorrect()
                 val lang = SettingsManager.lang
-                TtsManager.speak(if (lang == "en") "Great!" else "¡Genial!", lang)
+                TtsManager.speak(if (lang == "en") "Great job!" else "¡Muy bien!", lang)
                 round++
                 handler.postDelayed({ startRound() }, 800)
             }
@@ -181,7 +218,7 @@ class SequenceGameActivity : BaseActivity() {
             SoundFx.playWrong()
             views[playerIndex].text = "❌"
             val lang = SettingsManager.lang
-            TtsManager.speak(if (lang == "en") "Try again!" else "¡Inténtalo de nuevo!", lang)
+            TtsManager.speak(if (lang == "en") "Almost! Try again!" else "Casi. ¡Inténtalo otra vez!", lang)
             round++
             handler.postDelayed({ startRound() }, 1000)
         }

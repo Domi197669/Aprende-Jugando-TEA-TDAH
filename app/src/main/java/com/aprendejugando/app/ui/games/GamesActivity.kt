@@ -12,6 +12,10 @@ import com.aprendejugando.app.core.SettingsManager
 import com.aprendejugando.app.core.SoundFx
 import com.aprendejugando.app.ui.BaseActivity
 import com.aprendejugando.app.ui.Ui
+import com.aprendejugando.app.ui.applySystemInsets
+import com.aprendejugando.app.ui.dp
+import com.aprendejugando.app.ui.gridCardHeightDp
+import com.aprendejugando.app.ui.screenWidthDp
 
 class GamesActivity : BaseActivity() {
 
@@ -42,50 +46,94 @@ class GamesActivity : BaseActivity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#FFF7E6"))
         }
+        applySystemInsets(root)
 
         root.addView(Ui.titleBar(this,
             if (lang == "en") "🎮 Games" else "🎮 Juegos"
         ))
 
-        val grid = GridLayout(this).apply {
-            columnCount = 3
-            rowCount = 2
-            setPadding(24, 16, 24, 24)
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             )
         }
 
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(16))
+        }
+
+        val columns = when {
+            screenWidthDp >= 1000 -> 6
+            screenWidthDp >= 600 -> 3
+            else -> 2
+        }
+        val spacing = 5
+        val cardHeight = gridCardHeightDp(
+            itemCount = games.size,
+            columns = columns,
+            verticalSpaceDp = 110,
+            spacingDp = spacing,
+            minHeightDp = 96,
+            maxHeightDp = 190
+        )
+
+        val grid = GridLayout(this).apply {
+            columnCount = columns
+            setPadding(0, 0, 0, 0)
+        }
+
         for (g in games) {
             val stars = SettingsManager.getStars(this, g.key)
-            grid.addView(makeGameCard(g.emoji,
+            grid.addView(makeGameCard(
+                g.emoji,
                 if (lang == "en") g.en else g.es,
                 g.color, stars,
-                Intent(this, g.cls)
+                Intent(this, g.cls),
+                cardHeight,
+                spacing
             ))
         }
 
-        root.addView(grid)
+        content.addView(grid, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        scroll.addView(content, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        root.addView(scroll)
         setContentView(root)
     }
 
-    private fun makeGameCard(emoji: String, label: String, color: Int, stars: Int, intent: Intent): FrameLayout {
+    private fun makeGameCard(
+        emoji: String,
+        label: String,
+        color: Int,
+        stars: Int,
+        intent: Intent,
+        cardHeightDp: Int,
+        spacingDp: Int
+    ): FrameLayout {
         return FrameLayout(this).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = 32f
+                cornerRadius = dp(22).toFloat()
                 setColor(color)
             }
             layoutParams = GridLayout.LayoutParams().apply {
                 width = 0
-                height = 200
+                height = dp(cardHeightDp)
                 columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                setMargins(10, 10, 10, 10)
+                setMargins(dp(spacingDp), dp(spacingDp), dp(spacingDp), dp(spacingDp))
             }
 
             addView(LinearLayout(this@GamesActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
+                setPadding(dp(8), dp(6), dp(8), dp(6))
                 layoutParams = FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -93,22 +141,24 @@ class GamesActivity : BaseActivity() {
                 )
                 addView(TextView(this@GamesActivity).apply {
                     text = emoji
-                    textSize = 52f
+                    textSize = if (cardHeightDp >= 150) 48f else 38f
                     gravity = Gravity.CENTER
                 })
                 addView(TextView(this@GamesActivity).apply {
                     text = label
-                    textSize = 20f
+                    textSize = if (cardHeightDp >= 150) 19f else 16f
                     typeface = Typeface.DEFAULT_BOLD
                     setTextColor(Color.WHITE)
                     gravity = Gravity.CENTER
+                    maxLines = 1
                 })
                 if (stars > 0) {
                     addView(TextView(this@GamesActivity).apply {
                         text = Ui.starsRow(stars)
-                        textSize = 16f
+                        textSize = if (cardHeightDp >= 150) 15f else 12f
                         gravity = Gravity.CENTER
-                        setPadding(0, 4, 0, 0)
+                        setPadding(0, dp(2), 0, 0)
+                        maxLines = 1
                     })
                 }
             })

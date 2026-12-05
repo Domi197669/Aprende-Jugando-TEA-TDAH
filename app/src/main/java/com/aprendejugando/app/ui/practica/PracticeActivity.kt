@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.*
-import com.aprendejugando.app.core.Picto
 import com.aprendejugando.app.core.SettingsManager
 import com.aprendejugando.app.core.SoundFx
 import com.aprendejugando.app.core.TtsManager
@@ -15,6 +14,10 @@ import com.aprendejugando.app.core.VocabCategory
 import com.aprendejugando.app.core.VocabData
 import com.aprendejugando.app.ui.BaseActivity
 import com.aprendejugando.app.ui.Ui
+import com.aprendejugando.app.ui.adaptiveColumns
+import com.aprendejugando.app.ui.applySystemInsets
+import com.aprendejugando.app.ui.dp
+import com.aprendejugando.app.ui.isTablet
 
 class PracticeActivity : BaseActivity() {
 
@@ -29,35 +32,52 @@ class PracticeActivity : BaseActivity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#FFF7E6"))
         }
+        applySystemInsets(root)
 
         root.addView(Ui.titleBar(this,
             if (SettingsManager.lang == "en") "🔊 Listen & Learn" else "🔊 Escucha y Aprende"
         ))
 
-        // Category filter bar
+        // Category filter bar (scrollable horizontally so it never overflows)
         categoryBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(12, 4, 12, 4)
+            setPadding(dp(8), dp(2), dp(8), dp(2))
         }
-        root.addView(categoryBar)
+        val categoryScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            isFillViewport = true
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        categoryScroll.addView(categoryBar)
+        root.addView(categoryScroll)
 
         buildCategoryBar()
 
+        val columns = adaptiveColumns(
+            minItemWidthDp = 100,
+            horizontalPaddingDp = 16,
+            maxColumns = 8
+        )
+        val cardHeight = if (isTablet) 124 else 104
+
         grid = GridLayout(this).apply {
-            columnCount = 4
-            setPadding(16, 8, 16, 16)
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
-            )
+            columnCount = columns
+            setPadding(dp(8), dp(4), dp(8), dp(12))
         }
 
         val scroll = ScrollView(this).apply {
+            isFillViewport = true
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             )
         }
-        scroll.addView(grid)
+        scroll.addView(grid, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
         root.addView(scroll)
 
         setContentView(root)
@@ -78,20 +98,22 @@ class PracticeActivity : BaseActivity() {
         for ((key, label) in items) {
             categoryBar.addView(Button(this).apply {
                 text = label
-                textSize = 14f
+                textSize = 13f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(Color.WHITE)
                 isAllCaps = false
                 val selected = currentCategory == key
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
-                    cornerRadius = 24f
+                    cornerRadius = dp(18).toFloat()
                     setColor(if (selected) Color.parseColor("#009688") else Color.parseColor("#90A4AE"))
                 }
                 layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 70
-                ).apply { setMargins(4, 0, 4, 0) }
-                setPadding(16, 0, 16, 0)
+                    ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)
+                ).apply { setMargins(dp(3), 0, dp(3), 0) }
+                setPadding(dp(14), 0, dp(14), 0)
+                minWidth = 0
+                minHeight = 0
                 setOnClickListener {
                     currentCategory = key
                     SoundFx.playClick()
@@ -112,36 +134,44 @@ class PracticeActivity : BaseActivity() {
             VocabData.forCategory(category)
         }
 
+        val cardHeight = if (isTablet) 124 else 104
+
         for (item in items) {
             val card = FrameLayout(this).apply {
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
-                    cornerRadius = 20f
+                    cornerRadius = dp(16).toFloat()
                     setColor(Color.WHITE)
-                    setStroke(2, Color.parseColor("#00BCD4"))
+                    setStroke(dp(2), Color.parseColor("#00BCD4"))
                 }
-                val size = (resources.displayMetrics.widthPixels - 100) / 4
                 layoutParams = GridLayout.LayoutParams().apply {
-                    width = size; height = size
-                    setMargins(6, 6, 6, 6)
+                    width = 0
+                    height = dp(cardHeight)
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                    setMargins(dp(4), dp(4), dp(4), dp(4))
                 }
 
                 addView(LinearLayout(this@PracticeActivity).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
+                    setPadding(dp(2), dp(4), dp(2), dp(4))
                     layoutParams = FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         Gravity.CENTER
                     )
                     addView(TextView(this@PracticeActivity).apply {
-                        text = item.picto.emoji; textSize = 44f; gravity = Gravity.CENTER
+                        text = item.picto.emoji
+                        textSize = if (cardHeight >= 120) 38f else 32f
+                        gravity = Gravity.CENTER
                     })
                     addView(TextView(this@PracticeActivity).apply {
-                        text = item.picto.label(lang); textSize = 13f
+                        text = item.picto.label(lang)
+                        textSize = if (cardHeight >= 120) 13f else 11f
                         typeface = Typeface.DEFAULT_BOLD
                         setTextColor(Color.parseColor("#263238"))
                         gravity = Gravity.CENTER
+                        maxLines = 1
                     })
                 })
 
@@ -152,16 +182,16 @@ class PracticeActivity : BaseActivity() {
                     // Visual feedback
                     background = GradientDrawable().apply {
                         shape = GradientDrawable.RECTANGLE
-                        cornerRadius = 20f
+                        cornerRadius = dp(16).toFloat()
                         setColor(Color.parseColor("#E0F2F1"))
-                        setStroke(3, Color.parseColor("#009688"))
+                        setStroke(dp(3), Color.parseColor("#009688"))
                     }
                     android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                         background = GradientDrawable().apply {
                             shape = GradientDrawable.RECTANGLE
-                            cornerRadius = 20f
+                            cornerRadius = dp(16).toFloat()
                             setColor(Color.WHITE)
-                            setStroke(2, Color.parseColor("#00BCD4"))
+                            setStroke(dp(2), Color.parseColor("#00BCD4"))
                         }
                     }, 300)
                 }

@@ -15,6 +15,7 @@ Aplicación Android nativa diseñada para niños con Trastorno del Espectro Auti
 ### 📖 Vocabulario con Pictos
 - 7 categorías: Animales, Comida, Cuerpo, Acciones, Emociones, Objetos, Colores
 - Cada palabra se pronuncia con voz (TTS) en **Español** e **Inglés**
+- Voz femenina del sistema, cálida y natural, con frases claras y bien construidas
 - Toca un picto para escuchar su nombre
 
 ### 🛁 Rutinas Diarias
@@ -40,10 +41,19 @@ Aplicación Android nativa diseñada para niños con Trastorno del Espectro Auti
 - **Sonido**: Activar / Desactivar
 - ⭐ Sistema de estrellas de recompensa
 
+## 📱 Diseño adaptativo
+- Interfaz medida en **dp**, no en píxeles, para verse igual en cualquier densidad de pantalla
+- **Modo vertical y horizontal completo** en móviles (orientación libre)
+- Rejillas con **columnas adaptativas** según el ancho del dispositivo
+- El puzle se **apila en vertical** en pantallas estrechas para que las fichas sean grandes
+- Contenido desplazable cuando la pantalla es pequeña o el texto del sistema es grande
+- Compatible con **móviles, tablets, plegables y ventanas flotantes/multiventana**
+- Manejo de **notch, esquinas redondeadas y barras del sistema** (edge-to-edge)
+
 ## 🛠 Tecnología
 - **Kotlin** + Android SDK nativo
 - Sin dependencias externas pesadas
-- TTS (Text-to-Speech) del sistema
+- TTS (Text-to-Speech) del sistema con selección automática de voz femenina y ajuste de tono/velocidad
 - Pictogramas con emojis (accesibles sin recursos externos)
 - Compatible con Android 8.0+ (API 26)
 

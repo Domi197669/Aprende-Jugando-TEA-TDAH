@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <supports-screens
+        android:smallScreens="true"
+        android:normalScreens="true"
+        android:largeScreens="true"
+        android:xlargeScreens="true"
+        android:anyDensity="true" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:resizeableActivity="true"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.AprendeJugando">
@@ -12,7 +20,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:screenOrientation="landscape">
+            android:screenOrientation="fullSensor">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -20,31 +28,31 @@
         </activity>
 
         <activity android:name=".ui.SettingsActivity"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="fullSensor" />
         <activity android:name=".ui.games.GamesActivity"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="fullSensor" />
         <activity android:name=".ui.games.MemoryGameActivity"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="fullSensor" />
         <activity android:name=".ui.games.MatchGameActivity"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="fullSensor" />
         <activity android:name=".ui.games.CountGameActivity"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="fullSensor" />
         <activity android:name=".ui.games.EmotionsGameActivity"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="fullSensor" />
         <activity android:name=".ui.games.SequenceGameActivity"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="fullSensor" />
         <activity android:name=".ui.games.PuzzleGameActivity"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="fullSensor" />
         <activity android:name=".ui.vocab.VocabActivity"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="fullSensor" />
         <activity android:name=".ui.vocab.VocabCategoryActivity"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="fullSensor" />
         <activity android:name=".ui.routines.RoutinesActivity"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="fullSensor" />
         <activity android:name=".ui.routines.RoutineDetailActivity"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="fullSensor" />
         <activity android:name=".ui.practica.PracticeActivity"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="fullSensor" />
     </application>
 
 </manifest>

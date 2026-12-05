@@ -13,9 +13,13 @@ import com.aprendejugando.app.core.SoundFx
 import com.aprendejugando.app.core.TtsManager
 import com.aprendejugando.app.ui.BaseActivity
 import com.aprendejugando.app.ui.SettingsActivity
+import com.aprendejugando.app.ui.applySystemInsets
+import com.aprendejugando.app.ui.dp
 import com.aprendejugando.app.ui.games.GamesActivity
+import com.aprendejugando.app.ui.gridCardHeightDp
 import com.aprendejugando.app.ui.practica.PracticeActivity
 import com.aprendejugando.app.ui.routines.RoutinesActivity
+import com.aprendejugando.app.ui.screenWidthDp
 import com.aprendejugando.app.ui.vocab.VocabActivity
 
 class MainActivity : BaseActivity() {
@@ -28,32 +32,67 @@ class MainActivity : BaseActivity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#FFF7E6"))
-            gravity = Gravity.CENTER_HORIZONTAL
+        }
+        applySystemInsets(root)
+
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
+            )
         }
 
-        root.addView(LinearLayout(this).apply {
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(16), dp(8), dp(16), dp(16))
+        }
+
+        // Cabecera
+        content.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(0, 32, 0, 8)
+            setPadding(0, dp(8), 0, dp(4))
             addView(TextView(this@MainActivity).apply {
-                text = "😊"; textSize = 48f; setPadding(0, 0, 16, 0)
+                text = "😊"
+                textSize = if (screenWidthDp >= 720) 52f else 40f
+                setPadding(0, 0, dp(12), 0)
             })
             addView(TextView(this@MainActivity).apply {
                 text = if (SettingsManager.lang == "en") "Learn Playing" else "Aprende Jugando"
-                textSize = 36f; typeface = Typeface.DEFAULT_BOLD
+                textSize = if (screenWidthDp >= 900) 34f else if (screenWidthDp >= 600) 30f else 26f
+                typeface = Typeface.DEFAULT_BOLD
                 setTextColor(Color.parseColor("#009688"))
+                maxLines = 1
             })
         })
 
-        root.addView(TextView(this).apply {
+        content.addView(TextView(this).apply {
             text = if (SettingsManager.lang == "en") "Games and routines for your little one 🌟"
             else "Juegos y rutinas para tu pequeño 🌟"
-            textSize = 18f; setTextColor(Color.parseColor("#546E7A"))
-            setPadding(0, 0, 0, 24); gravity = Gravity.CENTER
+            textSize = 16f
+            setTextColor(Color.parseColor("#546E7A"))
+            setPadding(0, 0, 0, dp(12))
+            gravity = Gravity.CENTER
         })
 
+        val columns = if (screenWidthDp >= 900) 4 else 2
+        val spacing = 6
+        val cardHeight = gridCardHeightDp(
+            itemCount = 4,
+            columns = columns,
+            verticalSpaceDp = 150,
+            spacingDp = spacing,
+            minHeightDp = 104,
+            maxHeightDp = 200
+        )
+
         val grid = GridLayout(this).apply {
-            columnCount = 2; rowCount = 2; setPadding(24, 0, 24, 16)
+            columnCount = columns
+            setPadding(0, 0, 0, 0)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
         }
 
         val labels = arrayOf(
@@ -75,25 +114,30 @@ class MainActivity : BaseActivity() {
         )
 
         for (i in 0..3) {
-            val idx = i
-            grid.addView(makeCard(emojis[idx], labels[idx], colors[idx], intents[idx]))
+            grid.addView(makeCard(
+                emojis[i], labels[i], colors[i], intents[i],
+                cardHeight, spacing
+            ))
         }
 
-        root.addView(grid)
+        content.addView(grid)
 
-        root.addView(LinearLayout(this).apply {
-            gravity = Gravity.CENTER; setPadding(0, 8, 0, 24)
+        content.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(12), 0, dp(8))
             addView(Button(this@MainActivity).apply {
                 text = if (SettingsManager.lang == "en") "⚙️ Settings" else "⚙️ Ajustes"
-                textSize = 18f; typeface = Typeface.DEFAULT_BOLD
+                textSize = 16f
+                typeface = Typeface.DEFAULT_BOLD
                 setTextColor(Color.parseColor("#009688"))
                 isAllCaps = false
                 background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE; cornerRadius = 32f
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(24).toFloat()
                     setColor(Color.parseColor("#E0F2F1"))
-                    setStroke(2, Color.parseColor("#009688"))
+                    setStroke(dp(2), Color.parseColor("#009688"))
                 }
-                setPadding(32, 16, 32, 16)
+                setPadding(dp(28), dp(12), dp(28), dp(12))
                 setOnClickListener {
                     SoundFx.playClick()
                     startActivity(Intent(this@MainActivity, SettingsActivity::class.java))
@@ -101,33 +145,57 @@ class MainActivity : BaseActivity() {
             })
         })
 
+        scroll.addView(content, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        root.addView(scroll)
+
         setContentView(root)
     }
 
-    private fun makeCard(emoji: String, label: String, color: Int, intent: Intent): FrameLayout {
+    private fun makeCard(
+        emoji: String,
+        label: String,
+        color: Int,
+        intent: Intent,
+        cardHeightDp: Int,
+        spacingDp: Int
+    ): FrameLayout {
         return FrameLayout(this).apply {
             background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE; cornerRadius = 32f; setColor(color)
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(24).toFloat()
+                setColor(color)
             }
             layoutParams = GridLayout.LayoutParams().apply {
-                width = 0; height = 220
+                width = 0
+                height = dp(cardHeightDp)
                 columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                setMargins(12, 12, 12, 12)
+                setMargins(dp(spacingDp), dp(spacingDp), dp(spacingDp), dp(spacingDp))
             }
 
             addView(LinearLayout(this@MainActivity).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(8), dp(8), dp(8), dp(8))
                 layoutParams = FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    Gravity.CENTER
                 )
                 addView(TextView(this@MainActivity).apply {
-                    text = emoji; textSize = 64f; gravity = Gravity.CENTER
+                    text = emoji
+                    textSize = if (cardHeightDp >= 160) 56f else 44f
+                    gravity = Gravity.CENTER
                 })
                 addView(TextView(this@MainActivity).apply {
-                    text = label; textSize = 22f
-                    typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE)
+                    text = label
+                    textSize = if (cardHeightDp >= 160) 22f else 18f
+                    typeface = Typeface.DEFAULT_BOLD
+                    setTextColor(Color.WHITE)
                     gravity = Gravity.CENTER
+                    maxLines = 1
                 })
             })
             setOnClickListener {
@@ -136,5 +204,4 @@ class MainActivity : BaseActivity() {
             }
         }
     }
-
 }

@@ -9,6 +9,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import com.aprendejugando.app.core.SettingsManager
+import com.aprendejugando.app.ui.applySystemInsets
+import com.aprendejugando.app.ui.dp
+import com.aprendejugando.app.ui.isTablet
+import com.aprendejugando.app.ui.screenWidthDp
 
 class SettingsActivity : BaseActivity() {
 
@@ -19,25 +23,37 @@ class SettingsActivity : BaseActivity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#FFF7E6"))
         }
+        applySystemInsets(root)
 
         root.addView(Ui.titleBar(this,
             if (SettingsManager.lang == "en") "Settings" else "Ajustes"
         ))
 
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(48, 24, 48, 24)
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             )
+        }
+
+        val horizontalPadding = when {
+            screenWidthDp >= 900 -> 96
+            isTablet -> 64
+            else -> 24
+        }
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(horizontalPadding), dp(8), dp(horizontalPadding), dp(24))
         }
 
         content.addView(makeSectionLabel(
             if (SettingsManager.lang == "en") "🗣 Language" else "🗣 Idioma"
         ))
         val langRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
         }
         langRow.addView(langButton("🇪🇸 Español", SettingsManager.lang == "es") {
             SettingsManager.setLang(this@SettingsActivity, "es"); recreate()
@@ -52,7 +68,8 @@ class SettingsActivity : BaseActivity() {
             if (SettingsManager.lang == "en") "📐 Level" else "📐 Nivel"
         ))
         val lvlRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
         }
         lvlRow.addView(langButton(
             if (SettingsManager.lang == "en") "1️⃣ Level 1 (3-6)" else "1️⃣ Nivel 1 (3-6)",
@@ -69,7 +86,8 @@ class SettingsActivity : BaseActivity() {
             if (SettingsManager.lang == "en") "🔊 Sound" else "🔊 Sonido"
         ))
         val soundRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
         }
         soundRow.addView(langButton(
             if (SettingsManager.lang == "en") "🔊 On" else "🔊 Activado",
@@ -85,40 +103,56 @@ class SettingsActivity : BaseActivity() {
         content.addView(TextView(this).apply {
             text = "⭐ " + (if (SettingsManager.lang == "en") "Earn stars by playing games!"
             else "¡Gana estrellas jugando!")
-            textSize = 18f; setTextColor(Color.parseColor("#FF9800")); gravity = Gravity.CENTER
+            textSize = 17f
+            setTextColor(Color.parseColor("#FF9800"))
+            gravity = Gravity.CENTER
         })
 
-        root.addView(content)
+        scroll.addView(content, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        root.addView(scroll)
         setContentView(root)
     }
 
     private fun makeSectionLabel(text: String): TextView {
         return TextView(this).apply {
-            this.text = text; textSize = 22f; typeface = Typeface.DEFAULT_BOLD
+            this.text = text
+            textSize = if (isTablet) 21f else 19f
+            typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.parseColor("#263238"))
-            setPadding(0, 16, 0, 12); gravity = Gravity.CENTER
+            setPadding(0, dp(10), 0, dp(8))
+            gravity = Gravity.CENTER
         }
     }
 
     private fun makeSpacer(): View {
         return View(this).apply {
             layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 24
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(8)
             )
         }
     }
 
     private fun langButton(text: String, selected: Boolean, onClick: () -> Unit): Button {
         return Button(this).apply {
-            this.text = text; textSize = 18f; typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE); isAllCaps = false
+            this.text = text
+            textSize = if (isTablet) 17f else 15f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            isAllCaps = false
             background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE; cornerRadius = 32f
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(24).toFloat()
                 setColor(if (selected) Color.parseColor("#009688") else Color.parseColor("#90A4AE"))
             }
-            layoutParams = LinearLayout.LayoutParams(0, 120, 1f).apply {
-                setMargins(12, 0, 12, 0)
+            layoutParams = LinearLayout.LayoutParams(0, dp(56), 1f).apply {
+                setMargins(dp(6), 0, dp(6), 0)
             }
+            setPadding(dp(12), 0, dp(12), 0)
+            minWidth = 0
+            minHeight = 0
             setOnClickListener { onClick() }
         }
     }

@@ -16,6 +16,10 @@ import com.aprendejugando.app.core.TtsManager
 import com.aprendejugando.app.core.VocabData
 import com.aprendejugando.app.ui.BaseActivity
 import com.aprendejugando.app.ui.Ui
+import com.aprendejugando.app.ui.applySystemInsets
+import com.aprendejugando.app.ui.dp
+import com.aprendejugando.app.ui.screenHeightDp
+import com.aprendejugando.app.ui.screenWidthDp
 
 class PuzzleGameActivity : BaseActivity() {
 
@@ -36,6 +40,7 @@ class PuzzleGameActivity : BaseActivity() {
     private var selectedBtn: Button? = null
     private var moves = 0
     private var tileSize = 0
+    private var tileTextSize = 32f
 
     private val refButtons = mutableListOf<Button>()
     private val puzzleButtons = mutableListOf<Button>()
@@ -47,61 +52,106 @@ class PuzzleGameActivity : BaseActivity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#FFF7E6"))
         }
+        applySystemInsets(root)
 
         root.addView(Ui.titleBar(this,
             if (SettingsManager.lang == "en") "🧩 Puzzle" else "🧩 Puzle"
         ))
 
         scoreText = TextView(this).apply {
-            textSize = 22f; typeface = Typeface.DEFAULT_BOLD
+            textSize = 15f
+            typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.parseColor("#263238"))
-            gravity = Gravity.CENTER; setPadding(0, 8, 0, 4)
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(2), dp(8), dp(2))
+            maxLines = 2
         }
         root.addView(scoreText)
 
         instructionText = TextView(this).apply {
-            textSize = 20f; typeface = Typeface.DEFAULT_BOLD
+            textSize = 15f
+            typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.parseColor("#FF9800"))
-            gravity = Gravity.CENTER; setPadding(0, 4, 0, 8)
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(2), dp(8), dp(6))
+            maxLines = 2
         }
         root.addView(instructionText)
 
-        // Reference label
-        val refLabel = TextView(this).apply {
-            text = if (SettingsManager.lang == "en") "👆 This is how it should look:" else "👆 Así debe quedar:"
-            textSize = 16f; setTextColor(Color.parseColor("#546E7A"))
-            gravity = Gravity.CENTER; setPadding(0, 4, 0, 4)
-        }
-        root.addView(refLabel)
-
-        // Reference grid (shows correct order)
-        referenceGrid = GridLayout(this).apply {
-            columnCount = gridSize
-            setPadding(16, 4, 16, 8)
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        }
-        root.addView(referenceGrid)
-
-        // Scramble label
-        val scrambleLabel = TextView(this).apply {
-            text = if (SettingsManager.lang == "en") "🔄 Tap two pieces to swap them:" else "🔄 Toca dos piezas para intercambiarlas:"
-            textSize = 16f; typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.parseColor("#009688"))
-            gravity = Gravity.CENTER; setPadding(0, 8, 0, 4)
-        }
-        root.addView(scrambleLabel)
-
-        // Puzzle grid (scrambled, player interacts)
-        puzzleGrid = GridLayout(this).apply {
-            columnCount = gridSize
-            setPadding(16, 4, 16, 8)
+        // En vertical apilamos la referencia y el puzle para aprovechar todo el ancho.
+        val portrait = screenHeightDp >= screenWidthDp
+        val body = LinearLayout(this).apply {
+            orientation = if (portrait) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             )
         }
-        root.addView(puzzleGrid)
+
+        // Left/top: reference image
+        val leftColumn = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(6), 0, dp(6), dp(4))
+            layoutParams = if (portrait) {
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.45f)
+            } else {
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.42f)
+            }
+        }
+        leftColumn.addView(TextView(this).apply {
+            text = if (SettingsManager.lang == "en") "👆 This is how it should look:"
+            else "👆 Así debe quedar:"
+            textSize = 14f
+            setTextColor(Color.parseColor("#546E7A"))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(2), 0, dp(4))
+            maxLines = 2
+        })
+        referenceGrid = GridLayout(this).apply {
+            columnCount = gridSize
+            setPadding(0, 0, 0, 0)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { gravity = Gravity.CENTER_HORIZONTAL }
+        }
+        leftColumn.addView(referenceGrid)
+        body.addView(leftColumn)
+
+        // Right/bottom: interactive puzzle
+        val rightColumn = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(6), 0, dp(6), dp(4))
+            layoutParams = if (portrait) {
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.55f)
+            } else {
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.58f)
+            }
+        }
+        rightColumn.addView(TextView(this).apply {
+            text = if (SettingsManager.lang == "en") "🔄 Tap two pieces to swap them:"
+            else "🔄 Toca dos piezas para intercambiarlas:"
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor("#009688"))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(2), 0, dp(4))
+            maxLines = 2
+        })
+        puzzleGrid = GridLayout(this).apply {
+            columnCount = gridSize
+            setPadding(0, 0, 0, 0)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { gravity = Gravity.CENTER_HORIZONTAL }
+        }
+        rightColumn.addView(puzzleGrid)
+        body.addView(rightColumn)
+
+        root.addView(body)
 
         setContentView(root)
         totalRounds = if (SettingsManager.level == 1) 5 else 8
@@ -138,12 +188,26 @@ class PuzzleGameActivity : BaseActivity() {
     }
 
     private fun calculateTileSize() {
-        val metrics = resources.displayMetrics
-        val screenW = metrics.widthPixels
-        val screenH = metrics.heightPixels
-        val availW = (screenW * 0.80f).toInt() / gridSize
-        val availH = (screenH * 0.32f).toInt() / gridSize
-        tileSize = minOf(availW, availH, 180)
+        val portrait = screenHeightDp >= screenWidthDp
+        val bodyWidthDp = (screenWidthDp - 20).coerceAtLeast(200)
+
+        val tileDp = if (portrait) {
+            // Cada bloque ocupa ~45 % del alto disponible; usamos el más ajustado.
+            val referenceHeightDp = ((screenHeightDp - 170) * 0.45f).coerceAtLeast(130f)
+            val byWidth = ((bodyWidthDp - 16f) / gridSize - 4f).toInt()
+            val byHeight = ((referenceHeightDp - 34f) / gridSize - 4f).toInt()
+            minOf(byWidth, byHeight).coerceIn(34, 120)
+        } else {
+            val bodyHeightDp = (screenHeightDp - 150).coerceAtLeast(140)
+            val leftWidthDp = bodyWidthDp * 0.42f
+            val rightWidthDp = bodyWidthDp * 0.58f
+            val byWidth = ((minOf(leftWidthDp, rightWidthDp) - 12f) / gridSize - 4f).toInt()
+            val byHeight = ((bodyHeightDp - 56f) / gridSize - 4f).toInt()
+            minOf(byWidth, byHeight).coerceIn(34, 120)
+        }
+
+        tileSize = dp(tileDp)
+        tileTextSize = (tileDp * 0.42f).coerceIn(20f, 52f)
     }
 
     private fun buildReferenceGrid() {
@@ -152,15 +216,22 @@ class PuzzleGameActivity : BaseActivity() {
         for (i in reference.indices) {
             val btn = Button(this).apply {
                 text = reference[i].emoji
-                textSize = (tileSize / 5).toFloat().coerceIn(28f, 60f)
-                gravity = Gravity.CENTER; isAllCaps = false
+                textSize = tileTextSize
+                gravity = Gravity.CENTER
+                isAllCaps = false
+                minWidth = 0
+                minHeight = 0
+                setPadding(0, 0, 0, 0)
                 background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE; cornerRadius = 16f
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(12).toFloat()
                     setColor(Color.parseColor("#E0E0E0"))
-                    setStroke(3, Color.parseColor("#BDBDBD"))
+                    setStroke(dp(2), Color.parseColor("#BDBDBD"))
                 }
                 layoutParams = GridLayout.LayoutParams().apply {
-                    width = tileSize; height = tileSize; setMargins(4, 4, 4, 4)
+                    width = tileSize
+                    height = tileSize
+                    setMargins(dp(2), dp(2), dp(2), dp(2))
                 }
             }
             refButtons.add(btn)
@@ -174,15 +245,22 @@ class PuzzleGameActivity : BaseActivity() {
         for (i in scrambled.indices) {
             val btn = Button(this).apply {
                 text = scrambled[i].emoji
-                textSize = (tileSize / 5).toFloat().coerceIn(28f, 60f)
-                gravity = Gravity.CENTER; isAllCaps = false
+                textSize = tileTextSize
+                gravity = Gravity.CENTER
+                isAllCaps = false
+                minWidth = 0
+                minHeight = 0
+                setPadding(0, 0, 0, 0)
                 background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE; cornerRadius = 16f
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(12).toFloat()
                     setColor(Color.parseColor("#B3E5FC"))
-                    setStroke(3, Color.parseColor("#0288D1"))
+                    setStroke(dp(2), Color.parseColor("#0288D1"))
                 }
                 layoutParams = GridLayout.LayoutParams().apply {
-                    width = tileSize; height = tileSize; setMargins(4, 4, 4, 4)
+                    width = tileSize
+                    height = tileSize
+                    setMargins(dp(2), dp(2), dp(2), dp(2))
                 }
                 setOnClickListener { onPieceClicked(i) }
             }
@@ -197,9 +275,10 @@ class PuzzleGameActivity : BaseActivity() {
             selectedIdx = idx
             selectedBtn = puzzleButtons[idx]
             puzzleButtons[idx].background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE; cornerRadius = 16f
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(12).toFloat()
                 setColor(Color.parseColor("#FFE082"))
-                setStroke(4, Color.parseColor("#FF9800"))
+                setStroke(dp(3), Color.parseColor("#FF9800"))
             }
             SoundFx.playClick()
 
@@ -230,9 +309,10 @@ class PuzzleGameActivity : BaseActivity() {
     private fun unselectPiece(idx: Int) {
         val isCorrect = scrambled[idx] == reference[idx]
         puzzleButtons[idx].background = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE; cornerRadius = 16f
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(12).toFloat()
             setColor(if (isCorrect) Color.parseColor("#C8E6C9") else Color.parseColor("#B3E5FC"))
-            setStroke(3, if (isCorrect) Color.parseColor("#4CAF50") else Color.parseColor("#0288D1"))
+            setStroke(dp(2), if (isCorrect) Color.parseColor("#4CAF50") else Color.parseColor("#0288D1"))
         }
     }
 
@@ -247,9 +327,10 @@ class PuzzleGameActivity : BaseActivity() {
             val isCorrect = scrambled[i] == reference[i]
             puzzleButtons[i].text = scrambled[i].emoji
             puzzleButtons[i].background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE; cornerRadius = 16f
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(12).toFloat()
                 setColor(if (isCorrect) Color.parseColor("#C8E6C9") else Color.parseColor("#B3E5FC"))
-                setStroke(3, if (isCorrect) Color.parseColor("#4CAF50") else Color.parseColor("#0288D1"))
+                setStroke(dp(2), if (isCorrect) Color.parseColor("#4CAF50") else Color.parseColor("#0288D1"))
             }
         }
     }
@@ -278,17 +359,18 @@ class PuzzleGameActivity : BaseActivity() {
 
         for (btn in puzzleButtons) {
             btn.background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE; cornerRadius = 16f
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(12).toFloat()
                 setColor(Color.parseColor("#C8E6C9"))
-                setStroke(3, Color.parseColor("#4CAF50"))
+                setStroke(dp(2), Color.parseColor("#4CAF50"))
             }
         }
 
-        for (picto in reference) {
-            TtsManager.speak(picto.label(lang), lang)
-        }
-
-        TtsManager.speak(if (lang == "en") "Perfect! All pieces in place!" else "¡Perfecto! ¡Todas las piezas en su sitio!", lang)
+        TtsManager.speak(
+            if (lang == "en") "Perfect! All the pieces are in place!"
+            else "¡Perfecto! ¡Todas las piezas están en su sitio!",
+            lang
+        )
 
         round++
         handler.postDelayed({ startRound() }, 2500)

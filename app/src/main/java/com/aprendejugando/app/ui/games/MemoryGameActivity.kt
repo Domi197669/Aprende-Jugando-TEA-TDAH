@@ -16,6 +16,10 @@ import com.aprendejugando.app.core.TtsManager
 import com.aprendejugando.app.core.VocabData
 import com.aprendejugando.app.ui.BaseActivity
 import com.aprendejugando.app.ui.Ui
+import com.aprendejugando.app.ui.applySystemInsets
+import com.aprendejugando.app.ui.dp
+import com.aprendejugando.app.ui.screenHeightDp
+import com.aprendejugando.app.ui.screenWidthDp
 
 class MemoryGameActivity : BaseActivity() {
 
@@ -40,37 +44,54 @@ class MemoryGameActivity : BaseActivity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#FFF7E6"))
         }
+        applySystemInsets(root)
 
         root.addView(Ui.titleBar(this,
             if (SettingsManager.lang == "en") "🧠 Memory" else "🧠 Memoria"
         ))
 
         scoreText = TextView(this).apply {
-            textSize = 22f; typeface = Typeface.DEFAULT_BOLD
+            textSize = 18f
+            typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.parseColor("#263238"))
-            gravity = Gravity.CENTER; setPadding(0, 8, 0, 8)
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(2), dp(8), dp(2))
         }
         root.addView(scoreText)
 
         grid = GridLayout(this).apply {
-            columnCount = 4; setPadding(24, 8, 24, 8)
+            columnCount = 4
+            setPadding(dp(4), dp(2), dp(4), dp(2))
+        }
+        val gridWrap = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             )
         }
-        root.addView(grid)
+        gridWrap.addView(grid, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.CENTER
+        ))
+        root.addView(gridWrap)
 
         root.addView(LinearLayout(this).apply {
-            gravity = Gravity.CENTER; setPadding(0, 8, 0, 24)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(4), 0, dp(12))
             addView(Button(this@MemoryGameActivity).apply {
                 text = if (SettingsManager.lang == "en") "🔄 New game" else "🔄 Nuevo juego"
-                textSize = 18f; typeface = Typeface.DEFAULT_BOLD
-                setTextColor(Color.WHITE); isAllCaps = false
+                textSize = 16f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+                isAllCaps = false
                 background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE; cornerRadius = 32f
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(24).toFloat()
                     setColor(Color.parseColor("#009688"))
                 }
-                setPadding(32, 16, 32, 16)
+                setPadding(dp(24), dp(10), dp(24), dp(10))
+                minWidth = 0
+                minHeight = 0
                 setOnClickListener { startGame() }
             })
         })
@@ -97,23 +118,41 @@ class MemoryGameActivity : BaseActivity() {
         firstIndex = -1; secondIndex = -1; busy = false; score = 0; attempts = 0
 
         grid.removeAllViews()
-        val cols = grid.columnCount
+        val shortScreen = screenHeightDp < 480
+        val cols = if (cards.size > 8 && shortScreen) 6 else 4
+        grid.columnCount = cols
         val rows = (cards.size + cols - 1) / cols
-        val screenW = resources.displayMetrics.widthPixels
-        val screenH = resources.displayMetrics.heightPixels
-        val cardW = (screenW - 48 * 2 - 8 * (cols - 1)) / cols
-        val cardH = (screenH - 350 - 8 * (rows - 1)) / rows
-        val cardSize = minOf(cardW, cardH, 280)
+
+        val horizontalPaddingDp = 12
+        val verticalSpaceDp = if (shortScreen) 142 else 156
+        val spacingDp = 3
+        val gridWidthDp = (screenWidthDp - horizontalPaddingDp * 2).coerceAtLeast(cols * 40)
+        val gridHeightDp = (screenHeightDp - verticalSpaceDp).coerceAtLeast(rows * 40)
+        val cardW = (gridWidthDp - spacingDp * 2 * cols) / cols
+        val cardH = (gridHeightDp - spacingDp * 2 * rows) / rows
+        val cardDp = minOf(cardW, cardH).coerceIn(44, 132)
+        val cardSize = dp(cardDp)
+        val emojiSize = (cardDp * 0.42f).coerceIn(20f, 44f)
+
         for (i in cards.indices) {
             val btn = Button(this).apply {
-                text = "❓"; textSize = 36f; gravity = Gravity.CENTER; isAllCaps = false
+                text = "❓"
+                textSize = emojiSize
+                gravity = Gravity.CENTER
+                isAllCaps = false
+                minWidth = 0
+                minHeight = 0
+                setPadding(0, 0, 0, 0)
                 background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE; cornerRadius = 24f
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(14).toFloat()
                     setColor(Color.parseColor("#B3E5FC"))
-                    setStroke(3, Color.parseColor("#0288D1"))
+                    setStroke(dp(2), Color.parseColor("#0288D1"))
                 }
                 layoutParams = GridLayout.LayoutParams().apply {
-                    width = cardSize; height = cardSize; setMargins(4, 4, 4, 4)
+                    width = cardSize
+                    height = cardSize
+                    setMargins(dp(spacingDp), dp(spacingDp), dp(spacingDp), dp(spacingDp))
                 }
                 setOnClickListener { onCardClicked(i) }
             }
@@ -144,9 +183,10 @@ class MemoryGameActivity : BaseActivity() {
 
                 for (idx in listOf(firstIndex, secondIndex)) {
                     buttons[idx].background = GradientDrawable().apply {
-                        shape = GradientDrawable.RECTANGLE; cornerRadius = 24f
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = dp(14).toFloat()
                         setColor(Color.parseColor("#C8E6C9"))
-                        setStroke(3, Color.parseColor("#4CAF50"))
+                        setStroke(dp(2), Color.parseColor("#4CAF50"))
                     }
                 }
                 firstIndex = -1; secondIndex = -1; busy = false

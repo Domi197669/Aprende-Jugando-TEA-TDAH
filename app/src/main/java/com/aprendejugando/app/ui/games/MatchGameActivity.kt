@@ -4,6 +4,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.*
@@ -14,11 +16,17 @@ import com.aprendejugando.app.core.TtsManager
 import com.aprendejugando.app.core.VocabData
 import com.aprendejugando.app.ui.BaseActivity
 import com.aprendejugando.app.ui.Ui
+import com.aprendejugando.app.ui.applySystemInsets
+import com.aprendejugando.app.ui.dp
+import com.aprendejugando.app.ui.screenHeightDp
+import com.aprendejugando.app.ui.screenWidthDp
 
 class MatchGameActivity : BaseActivity() {
 
+    private val handler = Handler(Looper.getMainLooper())
+    private var acceptingAnswer = true
     private lateinit var pictoView: TextView
-    private lateinit var optionsLayout: LinearLayout
+    private lateinit var optionsLayout: GridLayout
     private lateinit var scoreText: TextView
     private var score = 0
     private var round = 0
@@ -34,25 +42,32 @@ class MatchGameActivity : BaseActivity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#FFF7E6"))
         }
+        applySystemInsets(root)
 
         root.addView(Ui.titleBar(this,
             if (SettingsManager.lang == "en") "🔗 Match" else "🔗 Emparejar"
         ))
 
         scoreText = TextView(this).apply {
-            textSize = 22f
+            textSize = 18f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.parseColor("#263238"))
             gravity = Gravity.CENTER
-            setPadding(0, 8, 0, 8)
+            setPadding(dp(8), dp(2), dp(8), dp(2))
         }
         root.addView(scoreText)
 
         // Picto display
+        val emojiSize = when {
+            screenHeightDp < 380 -> 64f
+            screenHeightDp < 420 -> 76f
+            screenHeightDp < 600 -> 100f
+            else -> 130f
+        }
         pictoView = TextView(this).apply {
-            textSize = 120f
+            textSize = emojiSize
             gravity = Gravity.CENTER
-            setPadding(0, 32, 0, 16)
+            setPadding(0, dp(8), 0, dp(4))
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             )
@@ -62,19 +77,18 @@ class MatchGameActivity : BaseActivity() {
         // Prompt
         val promptText = TextView(this).apply {
             text = if (SettingsManager.lang == "en") "Tap the correct word!" else "¡Toca la palabra correcta!"
-            textSize = 20f
+            textSize = 17f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.parseColor("#546E7A"))
             gravity = Gravity.CENTER
-            setPadding(0, 8, 0, 16)
+            setPadding(dp(12), dp(2), dp(12), dp(6))
         }
         root.addView(promptText)
 
         // Options
-        optionsLayout = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(24, 0, 24, 24)
+        optionsLayout = GridLayout(this).apply {
+            columnCount = optionsCount
+            setPadding(dp(10), 0, dp(10), dp(10))
         }
         root.addView(optionsLayout)
 
@@ -87,6 +101,7 @@ class MatchGameActivity : BaseActivity() {
 
     private fun startRound() {
         if (round >= totalRounds) { onWin(); return }
+        acceptingAnswer = true
 
         currentPicto = allPictos.shuffled().first()
         val lang = SettingsManager.lang
@@ -97,20 +112,38 @@ class MatchGameActivity : BaseActivity() {
         val distractors = allPictos.filter { it != currentPicto }.shuffled().take(optionsCount - 1)
         val opts = (distractors + currentPicto!!).shuffled()
 
+        val cols = when {
+            screenWidthDp >= 900 -> opts.size
+            opts.size <= 3 -> opts.size
+            else -> 2
+        }
+        optionsLayout.columnCount = cols
+        val singleRow = cols >= opts.size
+        val buttonHeight = if (singleRow) {
+            if (screenHeightDp < 420) dp(54) else dp(62)
+        } else {
+            if (screenHeightDp < 420) dp(48) else dp(54)
+        }
+
         for (opt in opts) {
             val btn = Button(this).apply {
                 text = opt.label(lang)
-                textSize = 20f
+                textSize = if (singleRow) 18f else 16f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(Color.WHITE)
                 isAllCaps = false
+                minWidth = 0
+                minHeight = 0
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
-                    cornerRadius = 28f
+                    cornerRadius = dp(22).toFloat()
                     setColor(Color.parseColor("#2196F3"))
                 }
-                layoutParams = LinearLayout.LayoutParams(0, 130, 1f).apply {
-                    setMargins(8, 0, 8, 0)
+                layoutParams = GridLayout.LayoutParams().apply {
+                    width = 0
+                    height = buttonHeight
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                    setMargins(dp(5), dp(4), dp(5), dp(4))
                 }
                 setOnClickListener { onAnswer(opt) }
             }
@@ -121,8 +154,12 @@ class MatchGameActivity : BaseActivity() {
     }
 
     private fun onAnswer(chosen: Picto) {
+        if (!acceptingAnswer) return
+        acceptingAnswer = false
+
         val lang = SettingsManager.lang
-        if (chosen == currentPicto) {
+        val correct = chosen == currentPicto
+        if (correct) {
             score++
             SoundFx.playCorrect()
             TtsManager.speak(chosen.label(lang), lang)
@@ -131,7 +168,14 @@ class MatchGameActivity : BaseActivity() {
             TtsManager.speak(currentPicto!!.label(lang), lang)
         }
         round++
-        startRound()
+
+        // Deja que la voz termine la palabra antes de la siguiente ronda.
+        handler.postDelayed({ startRound() }, if (correct) 1100L else 1500L)
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
     }
 
     private fun onWin() {

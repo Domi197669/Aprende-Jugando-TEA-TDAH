@@ -13,6 +13,9 @@ import com.aprendejugando.app.core.TtsManager
 import com.aprendejugando.app.core.VocabData
 import com.aprendejugando.app.ui.BaseActivity
 import com.aprendejugando.app.ui.Ui
+import com.aprendejugando.app.ui.applySystemInsets
+import com.aprendejugando.app.ui.dp
+import com.aprendejugando.app.ui.isTablet
 
 class RoutineDetailActivity : BaseActivity() {
 
@@ -22,11 +25,13 @@ class RoutineDetailActivity : BaseActivity() {
         val routineId = intent.getStringExtra("routine_id") ?: "bathroom"
         val routine = VocabData.routines.firstOrNull { it.id == routineId } ?: VocabData.routines[0]
         val lang = SettingsManager.lang
+        val horizontalPadding = if (isTablet) 64 else 24
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#FFF7E6"))
         }
+        applySystemInsets(root)
 
         root.addView(Ui.titleBar(this,
             "${routine.picto.emoji} ${routine.title(lang)}"
@@ -34,15 +39,16 @@ class RoutineDetailActivity : BaseActivity() {
 
         val prompt = TextView(this).apply {
             text = if (lang == "en") "Follow these steps:" else "Sigue estos pasos:"
-            textSize = 20f
+            textSize = 18f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.parseColor("#009688"))
             gravity = Gravity.CENTER
-            setPadding(0, 8, 0, 8)
+            setPadding(dp(16), dp(4), dp(16), dp(8))
         }
         root.addView(prompt)
 
         val scroll = ScrollView(this).apply {
+            isFillViewport = true
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             )
@@ -50,7 +56,7 @@ class RoutineDetailActivity : BaseActivity() {
 
         val stepsLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(32, 8, 32, 32)
+            setPadding(dp(horizontalPadding), dp(4), dp(horizontalPadding), dp(24))
         }
 
         for ((idx, step) in routine.steps.withIndex()) {
@@ -64,14 +70,14 @@ class RoutineDetailActivity : BaseActivity() {
                 gravity = Gravity.CENTER_VERTICAL
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
-                    cornerRadius = 24f
+                    cornerRadius = dp(18).toFloat()
                     setColor(Color.WHITE)
-                    setStroke(3, Color.parseColor("#00BCD4"))
+                    setStroke(dp(2), Color.parseColor("#00BCD4"))
                 }
-                setPadding(24, 16, 24, 16)
+                setPadding(dp(16), dp(10), dp(16), dp(10))
                 val lp = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply { setMargins(0, 0, 0, 12) }
+                ).apply { setMargins(0, 0, 0, dp(10)) }
                 layoutParams = lp
                 isClickable = true
                 isFocusable = true
@@ -79,29 +85,33 @@ class RoutineDetailActivity : BaseActivity() {
                 // Step number
                 addView(TextView(this@RoutineDetailActivity).apply {
                     text = "$stepNum"
-                    textSize = 28f
+                    textSize = 24f
                     typeface = Typeface.DEFAULT_BOLD
                     setTextColor(Color.parseColor("#009688"))
-                    setPadding(0, 0, 16, 0)
+                    setPadding(0, 0, dp(12), 0)
                     gravity = Gravity.CENTER
-                    layoutParams = LinearLayout.LayoutParams(60, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    layoutParams = LinearLayout.LayoutParams(
+                        dp(40), ViewGroup.LayoutParams.WRAP_CONTENT
+                    )
                 })
 
                 // Emoji
                 addView(TextView(this@RoutineDetailActivity).apply {
                     text = step.picto.emoji
-                    textSize = 56f
+                    textSize = if (isTablet) 52f else 44f
                     gravity = Gravity.CENTER
-                    setPadding(8, 0, 16, 0)
+                    setPadding(dp(4), 0, dp(12), 0)
                 })
 
                 // Text
                 addView(TextView(this@RoutineDetailActivity).apply {
                     text = stepText
-                    textSize = 22f
+                    textSize = if (isTablet) 22f else 19f
                     typeface = Typeface.DEFAULT_BOLD
                     setTextColor(Color.parseColor("#263238"))
-                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                    layoutParams = LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
+                    )
                 })
 
                 setOnClickListener {
@@ -116,19 +126,19 @@ class RoutineDetailActivity : BaseActivity() {
         // Speak all button
         stepsLayout.addView(Button(this).apply {
             text = if (lang == "en") "🔊 Read all steps" else "🔊 Leer todos los pasos"
-            textSize = 18f
+            textSize = 17f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             isAllCaps = false
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = 32f
+                cornerRadius = dp(24).toFloat()
                 setColor(Color.parseColor("#009688"))
             }
-            setPadding(32, 16, 32, 16)
+            setPadding(dp(24), dp(12), dp(24), dp(12))
             val lp = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(0, 16, 0, 0) }
+            ).apply { setMargins(0, dp(12), 0, 0) }
             layoutParams = lp
             setOnClickListener {
                 SoundFx.playClick()
@@ -136,20 +146,20 @@ class RoutineDetailActivity : BaseActivity() {
             }
         })
 
-        scroll.addView(stepsLayout)
+        scroll.addView(stepsLayout, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
         root.addView(scroll)
         setContentView(root)
     }
 
     private fun speakAllSteps(routine: com.aprendejugando.app.core.Routine, lang: String) {
         val prefix = if (lang == "en") "Step" else "Paso"
-        var delay = 0L
-        for ((idx, step) in routine.steps.withIndex()) {
-            val text = "$prefix ${idx + 1}: ${step.picto.label(lang)}"
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                TtsManager.speak(text, lang)
-            }, delay)
-            delay += 2000
-        }
+        // Una sola frase: todas las instrucciones se escuchan seguidas y sin cortes.
+        val text = routine.steps.mapIndexed { idx, step ->
+            "$prefix ${idx + 1}: ${step.picto.label(lang)}."
+        }.joinToString(" ")
+        TtsManager.speak(text, lang)
     }
 }
