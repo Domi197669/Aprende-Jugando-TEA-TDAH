@@ -136,21 +136,34 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun langButton(text: String, selected: Boolean, onClick: () -> Unit): Button {
+        val fontScale = resources.configuration.fontScale.coerceIn(1f, 1.6f)
+        val buttonHeight = if (isTablet) 64 else 62
+
         return Button(this).apply {
             this.text = text
-            textSize = if (isTablet) 17f else 15f
+            textSize = if (isTablet) 16f else 14f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             isAllCaps = false
+            gravity = Gravity.CENTER
+            setSingleLine(false)
+            maxLines = 2
+            ellipsize = null
+            includeFontPadding = false
+            setLineSpacing(0f, 1f)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(24).toFloat()
                 setColor(if (selected) Color.parseColor("#009688") else Color.parseColor("#90A4AE"))
             }
-            layoutParams = LinearLayout.LayoutParams(0, dp(56), 1f).apply {
-                setMargins(dp(6), 0, dp(6), 0)
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                dp((buttonHeight * fontScale).toInt()),
+                1f
+            ).apply {
+                setMargins(dp(5), 0, dp(5), 0)
             }
-            setPadding(dp(12), 0, dp(12), 0)
+            setPadding(dp(6), dp(2), dp(6), dp(2))
             minWidth = 0
             minHeight = 0
             setOnClickListener { onClick() }
