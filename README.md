@@ -58,7 +58,7 @@ Aplicación Android nativa diseñada para niños con Trastorno del Espectro Auti
 - Compatible con Android 8.0+ (API 26)
 
 ## 📲 Instalación
-1. Descarga `AprendeJugando-v1.0.apk`
+1. Descarga `AprendeJugando-v1.1.apk`
 2. En tu móvil, ve a **Ajustes > Seguridad** y activa "Fuentes desconocidas"
 3. Abre el archivo APK y pulsa **Instalar**
 

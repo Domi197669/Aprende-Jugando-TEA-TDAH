@@ -4,6 +4,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -39,7 +40,7 @@ class SettingsActivity : BaseActivity() {
         val horizontalPadding = when {
             screenWidthDp >= 900 -> 96
             isTablet -> 64
-            else -> 24
+            else -> 16
         }
 
         val content = LinearLayout(this).apply {
@@ -51,7 +52,8 @@ class SettingsActivity : BaseActivity() {
         content.addView(makeSectionLabel(
             if (SettingsManager.lang == "en") "🗣 Language" else "🗣 Idioma"
         ))
-        val stacked = screenWidthDp < 600
+        // En cualquier teléfono (vertical u horizontal) los recuadros van a ancho completo.
+        val stacked = !isTablet
         val langRow = LinearLayout(this).apply {
             orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -167,6 +169,10 @@ class SettingsActivity : BaseActivity() {
             ellipsize = null
             includeFontPadding = false
             setLineSpacing(0f, 1f)
+            // Reduce icono + letra automáticamente si no caben en el recuadro.
+            setAutoSizeTextTypeUniformWithConfiguration(
+                10, 18, 1, TypedValue.COMPLEX_UNIT_SP
+            )
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(24).toFloat()
@@ -181,7 +187,7 @@ class SettingsActivity : BaseActivity() {
                     setMargins(dp(5), 0, dp(5), 0)
                 }
             }
-            setPadding(dp(12), dp(2), dp(12), dp(2))
+            setPadding(dp(10), dp(2), dp(10), dp(2))
             minWidth = 0
             minHeight = 0
             setOnClickListener { onClick() }
